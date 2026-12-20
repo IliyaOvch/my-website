@@ -272,6 +272,10 @@ html.announce-closed [data-announcement] {
   background: color-mix(in srgb, var(--text-muted) 15%, transparent);
   color: var(--text-muted);
 }
+/* The tinted background lowers contrast; use a darker grey in light mode to stay above 4.5:1. */
+html.light .pill-muted:not(.force-dark *) {
+  color: #525252;
+}
 .pill-gold {
   background: rgba(253, 192, 3, 0.15);
   color: var(--accent-text);

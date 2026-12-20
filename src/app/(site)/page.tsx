@@ -12,6 +12,7 @@ import { ScrollFade } from "@/components/motion/ScrollFade";
 import { getPublishedPricing } from "@/lib/data/pricing";
 import { getPublishedProjects, getRecentProjects } from "@/lib/data/projects";
 import { getPublishedTestimonials } from "@/lib/data/testimonials";
+import { ProfessionalServiceJsonLd } from "@/lib/seo/json-ld";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -30,6 +31,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <ProfessionalServiceJsonLd />
       <Hero projects={projects} />
       <ProvenBand projects={projects} />
       {featured ? <Showcase project={featured} /> : null}

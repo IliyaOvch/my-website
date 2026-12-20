@@ -31,10 +31,10 @@ export function Hero({ projects }: { projects: Project[] }) {
                   alt=""
                   width={480}
                   height={300}
-                  sizes="480px"
+                  sizes="(min-width: 768px) 480px, 224px"
                   quality={60}
                   loading={r === 1 && i < 4 ? "eager" : "lazy"}
-                  className="h-[200px] w-[320px] shrink-0 rounded-xl border border-white/10 object-cover md:h-[300px] md:w-[480px]"
+                  className="h-[140px] w-[224px] shrink-0 rounded-xl border border-white/10 object-cover md:h-[300px] md:w-[480px]"
                 />
               ))}
             </div>
