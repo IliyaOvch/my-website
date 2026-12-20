@@ -186,3 +186,36 @@ test("admin: saving a price clears its TODO flag (then restored)", async ({ page
   // restore seed values
   await db.from("pricing_features").update({ price_max: f!.price_max, is_placeholder: true }).eq("id", f!.id);
 });
+
+test("admin: inquiries export as CSV, with formulas neutralised", async ({ page, request }) => {
+  // Signed-out visitors can't download it.
+  const anon = await request.get("/admin/inquiries/export", { maxRedirects: 0 });
+  expect(anon.status()).toBe(307);
+  expect(anon.headers()["location"]).toContain("/admin/login");
+
+  await service()
+    .from("inquiries")
+    .insert({
+      name: '=HYPERLINK("http://evil.example","click")',
+      email: `csv@${TEST_EMAIL_DOMAIN}`,
+      site_type: "Business",
+      budget_range: "$1k – $3k",
+      timeline: "Flexible",
+      details: 'Line one, with a comma\nand a "quote" on line two.',
+      ip_hash: "e2e",
+    });
+
+  await login(page, adminEmail);
+  await page.goto("/admin/inquiries");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Export CSV/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^inquiries-all-\d{4}-\d{2}-\d{2}\.csv$/);
+
+  const { readFile } = await import("node:fs/promises");
+  const csv = await readFile((await download.path())!, "utf8");
+  expect(csv.startsWith("\uFEFFReceived (UTC),Status,Name,Email")).toBe(true);
+  expect(csv).toContain(`"'=HYPERLINK(""http://evil.example"",""click"")"`);
+  expect(csv).toContain('"Line one, with a comma\nand a ""quote"" on line two."');
+  expect(csv).toContain("$1k – $3k");
+});

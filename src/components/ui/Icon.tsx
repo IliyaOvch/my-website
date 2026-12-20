@@ -74,6 +74,7 @@ const paths = {
   logout: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
   grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
 } as const;
 
 export type IconName = keyof typeof paths;

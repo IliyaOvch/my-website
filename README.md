@@ -83,6 +83,8 @@ Then sign in at http://localhost:3000/admin. The same command works against your
 
 ### Checks
 
+GitHub Actions (`.github/workflows/ci.yml`) runs all of these on every pull request and on pushes to `main`. The end-to-end job starts its own throwaway Supabase.
+
 ```bash
 npm run lint
 ```
@@ -123,7 +125,7 @@ When you have real work, unpublish or delete the four sample projects.
 `/admin` → **Pricing**. Edit a row and press **Save**. Saving clears its "TODO: set real price" flag. Untick **Public** to hide a feature from the site and the request form. Add new features at the bottom.
 
 ### Answer a request
-`/admin` → **Inquiries**. Each request has a **Reply by email** button, and a status (New → Contacted → Quoted → Won/Lost). You also get an email for each new request if Resend is set up.
+`/admin` → **Inquiries**. Each request has a **Reply by email** button, and a status (New → Contacted → Quoted → Won/Lost). You also get an email for each new request if Resend is set up. **Export CSV** (top right) downloads the list, or just the current status filter, for a spreadsheet or CRM.
 
 ### Add a testimonial
 Only add real quotes from real clients, with their permission. `/admin` → **Testimonials** → **New testimonial**, then tick **Published**. The home page section appears automatically once at least one is published.
