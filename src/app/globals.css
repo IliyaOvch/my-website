@@ -1,0 +1,477 @@
+@import "tailwindcss";
+
+/* Theme is controlled by the html.light class, not by OS preference. */
+@custom-variant light (&:where(.light, .light *));
+
+/* ------------------------------------------------------------------
+   Dark precision tokens (dark is the default)
+   ------------------------------------------------------------------ */
+:root,
+.force-dark {
+  --bg: #0a0a0a;
+  --bg-hero: #000;
+  --bg-alt: #0b0b0c;
+  --bg-band: rgba(38, 38, 38, 0.3);
+  --card: #171717;
+  --tile: #262626;
+  --border: #262626;
+  --text: #fafafa;
+  --text-muted: #a3a3a3;
+  --accent: #fdc003;
+  /* Gold used as TEXT. Same as --accent in dark; darker in light mode for AA contrast. */
+  --accent-text: #fdc003;
+  --accent-ink: #0b0b0c;
+  --success: #4ade80;
+  --danger: #f87171;
+  /* Primary (solid) button: white on dark, inverts in light mode */
+  --btn-bg: #fff;
+  --btn-ink: #18181b;
+  --btn-ghost-border: rgba(255, 255, 255, 0.4);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.1);
+  --line-soft: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.3);
+  --glass: rgba(10, 10, 10, 0.7);
+  --glass-soft: rgba(10, 10, 10, 0.55);
+  --announce: #2a2810;
+  color-scheme: dark;
+}
+
+:root {
+  --radius-btn: 8px;
+  --radius-card: 16px;
+  --ease: cubic-bezier(0, 0, 0.2, 1);
+}
+
+html.light {
+  --bg: #fff;
+  --bg-hero: #000;
+  --bg-alt: #fafafa;
+  --bg-band: #f5f5f5;
+  --card: #fff;
+  --tile: #f5f5f5;
+  --border: #e5e5e5;
+  --text: #0a0a0a;
+  --text-muted: #737373;
+  --accent-text: #8a6400;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --btn-bg: #0a0a0a;
+  --btn-ink: #fafafa;
+  --btn-ghost-border: rgba(10, 10, 10, 0.35);
+  --btn-ghost-hover: rgba(10, 10, 10, 0.06);
+  --line-soft: rgba(10, 10, 10, 0.1);
+  --line-strong: rgba(10, 10, 10, 0.3);
+  --glass: rgba(255, 255, 255, 0.75);
+  --glass-soft: rgba(255, 255, 255, 0.7);
+  color-scheme: light;
+}
+
+/* Sections that stay black in both themes (hero, showcase bands). */
+html.light .force-dark {
+  --bg: #0a0a0a;
+  --bg-alt: #0b0b0c;
+  --card: #171717;
+  --tile: #262626;
+  --border: #262626;
+  --text: #fafafa;
+  --text-muted: #a3a3a3;
+  --accent-text: #fdc003;
+  --success: #4ade80;
+  --danger: #f87171;
+  --btn-bg: #fff;
+  --btn-ink: #18181b;
+  --btn-ghost-border: rgba(255, 255, 255, 0.4);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.1);
+  --line-soft: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.3);
+  color-scheme: dark;
+}
+
+/* Map tokens to Tailwind utilities: bg-bg, bg-card, text-muted, border-line, text-accent ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-hero: var(--bg-hero);
+  --color-bg-alt: var(--bg-alt);
+  --color-bg-band: var(--bg-band);
+  --color-card: var(--card);
+  --color-tile: var(--tile);
+  --color-line: var(--border);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --radius-btn: var(--radius-btn);
+  --radius-card: var(--radius-card);
+  --ease-precision: var(--ease);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgba(253, 192, 3, 0.3);
+}
+
+/* Announcement bar dismissed (class set before paint by the inline head script) */
+html.announce-closed [data-announcement] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Typography helpers
+   ------------------------------------------------------------------ */
+@utility text-hero {
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+@utility text-h2 {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  @media (width >= 48rem) {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+@utility text-h3 {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+@utility text-lead {
+  font-size: 1.125rem;
+  line-height: 1.625;
+  color: var(--text-muted);
+}
+@utility text-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------
+   Components
+   ------------------------------------------------------------------ */
+@utility container-x {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@utility section-y {
+  padding-block: 4rem;
+  @media (width >= 64rem) {
+    padding-block: 6rem;
+  }
+}
+
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    opacity 0.2s var(--ease);
+  cursor: pointer;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-sm {
+  height: 2.25rem;
+  padding-inline: 1rem;
+}
+.btn-primary {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--btn-bg) 90%, transparent);
+}
+.btn-ghost {
+  border: 1px solid var(--btn-ghost-border);
+  color: var(--text);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--btn-ghost-hover);
+}
+.btn-gold {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-gold:hover {
+  opacity: 0.9;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill-muted {
+  background: color-mix(in srgb, var(--text-muted) 15%, transparent);
+  color: var(--text-muted);
+}
+/* The tinted background lowers contrast; use a darker grey in light mode to stay above 4.5:1. */
+html.light .pill-muted:not(.force-dark *) {
+  color: #525252;
+}
+.pill-gold {
+  background: rgba(253, 192, 3, 0.15);
+  color: var(--accent-text);
+  transition: background-color 0.2s var(--ease);
+}
+.pill-gold:hover {
+  background: rgba(253, 192, 3, 0.25);
+}
+.pill-success {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--text);
+}
+
+.thumb {
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 40%, #3a3a3d, #161618 80%);
+  transition: border-color 0.2s var(--ease);
+}
+.thumb:hover {
+  border-color: var(--line-strong);
+}
+
+/* Carbon-fibre weave: used on ONE section only */
+.weave {
+  position: relative;
+  isolation: isolate;
+}
+.weave::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.024) 0 6px, transparent 6px 12px);
+  mask-image: radial-gradient(90% 70% at 70% 20%, #000 10%, transparent 75%);
+}
+html.light .weave::before {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.035) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.024) 0 6px, transparent 6px 12px);
+}
+
+/* Form fields */
+.field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0.625rem 0.875rem;
+  font-size: 1rem;
+  transition: border-color 0.2s var(--ease);
+}
+.field::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+}
+.field:hover {
+  border-color: var(--line-strong);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+}
+
+/* ------------------------------------------------------------------
+   Motion (only when the user hasn't asked for less)
+   ------------------------------------------------------------------ */
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes drift-left {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes drift-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-enter {
+    animation: enter 0.7s var(--ease) both;
+  }
+  .zoom-img {
+    transition: transform 0.7s var(--ease);
+  }
+  .group:hover .zoom-img {
+    transform: scale(1.02);
+  }
+  .zoom-img-fast {
+    transition: transform 0.2s var(--ease);
+  }
+  .group:hover .zoom-img-fast {
+    transform: scale(1.03);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Marquee, spotlight tiles and hero collage
+   ------------------------------------------------------------------ */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 2rem;
+  width: max-content;
+}
+
+.spot-tile {
+  --reveal: 0;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: var(--radius-card);
+}
+.spot-tile::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.12) 60%,
+    transparent 80%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--reveal);
+  transition: opacity 0.3s var(--ease);
+}
+.spot-tile > .face {
+  border-radius: inherit;
+  border: 2px solid rgba(64, 64, 64, 0.5);
+  background: color-mix(in srgb, var(--tile) calc(100% - var(--reveal) * 25%), #fff);
+  transition: background 0.3s var(--ease);
+}
+
+.collage-row {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee 95s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .collage-row {
+    animation: drift-left 160s linear infinite;
+  }
+  .collage-row:nth-child(even) {
+    animation-name: drift-right;
+    animation-duration: 190s;
+  }
+}
