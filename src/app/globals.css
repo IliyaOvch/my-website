@@ -401,3 +401,73 @@ html.light .weave::before {
     transform: scale(1.03);
   }
 }
+
+/* ------------------------------------------------------------------
+   Marquee, spotlight tiles and hero collage
+   ------------------------------------------------------------------ */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 2rem;
+  width: max-content;
+}
+
+.spot-tile {
+  --reveal: 0;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: var(--radius-card);
+}
+.spot-tile::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.12) 60%,
+    transparent 80%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--reveal);
+  transition: opacity 0.3s var(--ease);
+}
+.spot-tile > .face {
+  border-radius: inherit;
+  border: 2px solid rgba(64, 64, 64, 0.5);
+  background: color-mix(in srgb, var(--tile) calc(100% - var(--reveal) * 25%), #fff);
+  transition: background 0.3s var(--ease);
+}
+
+.collage-row {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee 95s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .collage-row {
+    animation: drift-left 160s linear infinite;
+  }
+  .collage-row:nth-child(even) {
+    animation-name: drift-right;
+    animation-duration: 190s;
+  }
+}

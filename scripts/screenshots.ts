@@ -50,6 +50,15 @@ async function main() {
       for (const p of paths) {
         current = p;
         await page.goto(baseUrl + p, { waitUntil: "networkidle" });
+        // Scroll through the page so lazy-loaded images load before the full-page shot.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 600) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 60));
+          }
+          window.scrollTo(0, 0);
+        });
+        await page.waitForLoadState("networkidle");
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 0) problems.push(`[${theme} ${width}] ${p}: horizontal overflow of ${overflow}px`);
         const name = p === "/" ? "home" : p.replace(/^\//, "").replace(/[/?=&]/g, "_");

@@ -7,17 +7,19 @@ export function PageIntro({
   accent,
   children,
   as: Tag = "h1",
+  id,
 }: {
   eyebrow?: string;
   title: string;
   accent?: string;
   children?: ReactNode;
   as?: "h1" | "h2";
+  id?: string;
 }) {
   return (
     <div className="mx-auto max-w-3xl text-center" data-scroll-fade>
       {eyebrow ? <p className="text-eyebrow text-muted">{eyebrow}</p> : null}
-      <Tag className={`text-h2 ${eyebrow ? "mt-3" : ""}`}>
+      <Tag id={id} className={`text-h2 ${eyebrow ? "mt-3" : ""}`}>
         {title}
         {accent ? (
           <>
