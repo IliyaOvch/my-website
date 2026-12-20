@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPageHeader, Notice, STATUS_LABELS, StatusPill } from "@/components/admin/ui";
+import { Icon } from "@/components/ui/Icon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatRange } from "@/lib/format";
 
@@ -25,7 +26,16 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
 
   return (
     <>
-      <AdminPageHeader title="Inquiries" description="Website requests from the /start form, newest first. Times are UTC." />
+      <AdminPageHeader
+        title="Inquiries"
+        description="Website requests from the /start form, newest first. Times are UTC."
+        action={
+          // A plain <a>, not <Link>: it's a file download, so no prefetching.
+          <a href={status ? `/admin/inquiries/export?status=${status}` : "/admin/inquiries/export"} className="btn btn-ghost btn-sm" download>
+            <Icon name="download" size={16} /> Export CSV{status ? ` (${STATUS_LABELS[status]})` : ""}
+          </a>
+        }
+      />
       {sp.deleted ? (
         <div className="mt-6">
           <Notice tone="success">Inquiry deleted.</Notice>
