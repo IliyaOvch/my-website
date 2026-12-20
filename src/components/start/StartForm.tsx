@@ -42,6 +42,43 @@ const EMPTY: FormState = {
   details: "",
 };
 
+/**
+ * Drafts live in sessionStorage: only this browser tab, cleared when it closes or the
+ * request is sent. Nothing leaves the device until the visitor presses "Send request".
+ */
+const DRAFT_KEY = "start-draft-v1";
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+
+function readDraft(featureIds: Set<string>): { values: FormState; step: number } | null {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as { values?: Partial<Record<keyof FormState, unknown>>; step?: unknown };
+    const v = d.values ?? {};
+    const links = Array.isArray(v.referenceLinks) ? v.referenceLinks : [];
+    const values: FormState = {
+      name: str(v.name, 200),
+      email: str(v.email, 254),
+      siteType: str(v.siteType, 40),
+      // Drop features that were removed or renamed since the draft was saved.
+      features: Array.isArray(v.features) ? v.features.filter((id): id is string => typeof id === "string" && featureIds.has(id)) : [],
+      budget: str(v.budget, 40),
+      timeline: str(v.timeline, 40),
+      referenceLinks: [0, 1, 2].map((i) => str(links[i], 500)),
+      details: str(v.details, 4000),
+    };
+    const step = typeof d.step === "number" && Number.isInteger(d.step) ? Math.min(Math.max(d.step, 0), STEPS.length - 1) : 0;
+    return isPristine(values) ? null : { values, step };
+  } catch {
+    return null;
+  }
+}
+
+function isPristine(v: FormState) {
+  return (Object.keys(EMPTY) as (keyof FormState)[]).every((k) => JSON.stringify(v[k]) === JSON.stringify(EMPTY[k]));
+}
+
 const FIELD_LABELS: Record<keyof FormState, string> = {
   name: "Name",
   email: "Email",
@@ -65,6 +102,41 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
   const headingRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
+  const [restored, setRestored] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
+
+  // Restore an unsent draft from this tab (e.g. after a refresh or an accidental "back").
+  useEffect(() => {
+    const draft = readDraft(new Set(features.map((f) => f.id)));
+    if (draft) {
+      if (draft.step !== 0) firstRender.current = true; // don't steal focus on load
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
+      setValues(draft.values);
+      setStep(draft.step);
+      setRestored(true);
+    }
+    setDraftReady(true);
+  }, [features]);
+
+  // Keep the draft up to date; clear it once the request is sent or the form is empty.
+  useEffect(() => {
+    if (!draftReady) return;
+    try {
+      if (done || isPristine(values)) window.sessionStorage.removeItem(DRAFT_KEY);
+      else window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ values, step }));
+    } catch {
+      /* storage can be unavailable (private mode, quotas): the form still works */
+    }
+  }, [values, step, done, draftReady]);
+
+  function startOver() {
+    setValues(EMPTY);
+    setErrors({});
+    setFormError("");
+    setAnnounce("Form cleared.");
+    setRestored(false);
+    setStep(0);
+  }
 
   // Move focus to the step heading whenever the step changes (not on first load).
   useEffect(() => {
@@ -174,7 +246,7 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
           Got it. We&apos;ll reply within {replyWithin}.
         </h2>
         <p className="text-lead mx-auto mt-4 max-w-md">
-          Thanks, {values.name.split(" ")[0]}. Your request is saved and we&apos;ll get back to you at{" "}
+          Thanks, {values.name.split(" ")[0]}. Your request is in, and we&apos;ll get back to you at{" "}
           <strong className="font-semibold text-fg">{values.email}</strong>.
         </p>
         <Link href="/work" className="btn btn-ghost mt-8">
@@ -189,6 +261,15 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
   return (
     <div className="mx-auto max-w-2xl">
       <Progress step={step} />
+
+      {restored ? (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line bg-card px-4 py-3 text-sm text-muted" data-testid="draft-restored">
+          <span>We kept your answers from earlier in this tab.</span>
+          <button type="button" onClick={startOver} className="font-medium text-fg underline underline-offset-4 hover:no-underline">
+            Start over
+          </button>
+        </div>
+      ) : null}
 
       <div aria-live="assertive" aria-atomic="true" className="sr-only" data-testid="form-announcer">
         {announce}
