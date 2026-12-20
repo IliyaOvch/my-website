@@ -47,12 +47,13 @@ export function Header() {
 
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {nav.map((item) => (
+            {/* "Start a project" is the gold button on desktop, so it isn't repeated here. */}
+            {nav.filter((item) => item.href !== "/start").map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="rounded-btn border border-transparent px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-200 hover:border-line hover:bg-line-soft hover:text-fg aria-[current=page]:text-fg"
+                  className="rounded-btn border border-transparent px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-200 hover:border-line hover:bg-line-soft hover:text-fg aria-[current=page]:border-line aria-[current=page]:bg-line-soft aria-[current=page]:text-fg"
                 >
                   {item.label}
                 </Link>

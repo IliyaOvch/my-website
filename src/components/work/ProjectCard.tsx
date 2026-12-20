@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BrowserFrame } from "@/components/ui/BrowserFrame";
 import { CategoryPill, SamplePill } from "@/components/ui/Pills";
 import type { Project } from "@/lib/data/projects";
 
@@ -17,7 +16,7 @@ export function ProjectCard({
   const Heading = headingLevel;
   return (
     <article className="group relative flex flex-col">
-      <BrowserFrame className="transition-colors duration-200 group-hover:border-line-strong">
+      <div className="overflow-hidden rounded-card border border-line bg-card transition-colors duration-200 group-hover:border-line-strong">
         {project.cover_image ? (
           <Image
             src={project.cover_image}
@@ -31,7 +30,7 @@ export function ProjectCard({
         ) : (
           <div className="aspect-[16/10] w-full bg-tile" />
         )}
-      </BrowserFrame>
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <CategoryPill category={project.category} />
         {project.is_sample ? <SamplePill /> : null}
