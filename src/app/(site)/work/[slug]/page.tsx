@@ -44,8 +44,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   if (!project) notFound();
 
   const index = all.findIndex((p) => p.id === project.id);
-  const prev = index > 0 ? all[index - 1] : null;
-  const next = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
+  // Wrap around so the strip is always full; with only two projects, show just "Next".
+  const n = all.length;
+  const next = index >= 0 && n > 1 ? all[(index + 1) % n] : null;
+  const prevCandidate = index >= 0 && n > 1 ? all[(index - 1 + n) % n] : null;
+  const prev = prevCandidate && prevCandidate.id !== next?.id ? prevCandidate : null;
 
   return (
     <article>

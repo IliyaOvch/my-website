@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/config/site";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  // Describe what the site actually does right now: with a database, requests are stored;
+  // in starter mode (no database yet) they are only emailed to us.
+  const stored = isSupabaseConfigured();
   return (
     <section className="section-y">
       <article className="container-x max-w-3xl">
@@ -20,13 +24,20 @@ export default function PrivacyPage() {
             <h2>What we collect</h2>
             <p>
               When you fill in the <Link href="/start" className="text-fg underline underline-offset-2">project form</Link>,
-              we save what you typed: your name, email, project type, the features you picked, your budget and timeline,
-              any reference links and your project description.
+              we {stored ? "save" : "receive by email"} what you typed: your name, email, project type, the features you
+              picked, your budget and timeline, any reference links and your project description.
             </p>
-            <p>
-              To stop spam, we also store a one-way scrambled (hashed) version of your IP address. We can&apos;t turn it
-              back into your real IP. It only lets us limit how many requests one connection can send per hour.
-            </p>
+            {stored ? (
+              <p>
+                To stop spam, we also store a one-way scrambled (hashed) version of your IP address. We can&apos;t turn it
+                back into your real IP. It only lets us limit how many requests one connection can send per hour.
+              </p>
+            ) : (
+              <p>
+                To stop spam, our server briefly keeps a one-way scrambled (hashed) version of your IP address in memory to
+                limit how many requests one connection can send per hour. It isn&apos;t saved anywhere.
+              </p>
+            )}
           </section>
 
           <section>
@@ -40,8 +51,10 @@ export default function PrivacyPage() {
           <section>
             <h2>Who else handles it</h2>
             <p>
-              Your request is stored with our database provider (Supabase), and the notification email is sent through our
-              email provider (Resend). The site is hosted on Vercel. They process data only to run these services.
+              {stored
+                ? "Your request is stored with our database provider (Supabase), and the notification email is sent through our email provider (Resend)."
+                : "Your request is sent to our inbox through our email provider (Resend)."}{" "}
+              The site is hosted on Vercel. They process data only to run these services.
             </p>
           </section>
 

@@ -17,14 +17,17 @@ export function RecentWork({ projects }: { projects: Project[] }) {
         </div>
         {projects.length ? (
           <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} />
+            {projects.slice(0, 3).map((p, i) => (
+              // 3 cards fill the desktop row; on 2-column tablets the third would sit alone.
+              <div key={p.id} className={i === 2 ? "sm:max-lg:hidden" : undefined}>
+                <ProjectCard project={p} />
+              </div>
             ))}
           </div>
         ) : (
           <p className="mt-10 text-muted">New projects are on the way. Check back soon.</p>
         )}
-        <div className="mt-12 text-center">
+        <div className="mt-12 text-center sm:hidden">
           <Link href="/work" className="btn btn-ghost">
             View all work
           </Link>

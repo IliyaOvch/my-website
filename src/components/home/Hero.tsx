@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
+import { site } from "@/config/site";
 import type { Project } from "@/lib/data/projects";
 
 /** Collage rows: covers + gallery shots, repeated so each row is wide enough to loop seamlessly. */
@@ -65,6 +67,14 @@ export function Hero({ projects }: { projects: Project[] }) {
               Start a project
             </Link>
           </div>
+          <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted" aria-label="What you get">
+            {["Hand-coded, no templates", "Accessible (WCAG AA)", `Reply within ${site.replyWithin}`].map((item) => (
+              <li key={item} className="inline-flex items-center gap-2">
+                <Icon name="check" size={16} className="text-accent-text" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
