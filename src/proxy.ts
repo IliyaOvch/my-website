@@ -1,8 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Guards /admin. Public pages never run this, so they stay static and fast. */
 export async function proxy(request: NextRequest) {
+  // Starter mode: no Supabase, so nobody can sign in. Send everything to the login page,
+  // which explains how to connect Supabase.
+  if (!isSupabaseConfigured()) {
+    if (request.nextUrl.pathname !== "/admin/login") {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
+
   const { response, userId, isAdmin } = await updateSession(request);
   const { pathname } = request.nextUrl;
   const onLogin = pathname === "/admin/login";

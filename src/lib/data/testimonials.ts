@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Tables } from "@/types/database";
 import { TAGS } from "./tags";
@@ -11,6 +12,7 @@ export async function getPublishedTestimonials(): Promise<Testimonial[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.testimonials);
+  if (!isSupabaseConfigured()) return [];
 
   const { data, error } = await createPublicClient()
     .from("testimonials")

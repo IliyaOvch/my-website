@@ -3,6 +3,7 @@
 import { checkBotId } from "botid/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string; email?: string };
@@ -15,6 +16,7 @@ const schema = z.object({
 
 export async function signIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "");
+  if (!isSupabaseConfigured()) return { error: "Admin sign-in isn't connected yet. Add the Supabase keys first.", email };
   if (process.env.VERCEL) {
     const verdict = await checkBotId();
     if (verdict.isBot) return { error: "Sign-in blocked. Please try again.", email };

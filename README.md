@@ -20,6 +20,19 @@ Everything runs on free tiers.
 
 > **Honest content by design.** The four starter projects are marked **Sample project** on the site, and all starter prices are flagged **TODO: set real price** in the admin until you save them. Testimonials only appear once you publish a real one.
 
+### Starter mode (no Supabase yet)
+
+The site runs, builds and deploys **before** you set up Supabase. When `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is missing:
+
+| Part | What happens |
+|---|---|
+| Public pages | Show the built-in sample projects and placeholder prices from `src/lib/data/starter-content.ts` (the same content as `supabase/seed.sql`, still labelled "Sample project"). |
+| `/start` form | If Resend is set up (`RESEND_API_KEY` + `INQUIRY_NOTIFY_EMAIL`), each request is **emailed** to you and the visitor only sees "sent" once the email is accepted. If Resend isn't set up either, the form is replaced by an "email us" button. |
+| `/admin` | Shows "The admin panel isn't connected yet". Nobody can sign in. |
+| Spam limits | Honeypot and BotID still apply; the 3-per-hour limit is kept in memory per server instance (the database version is stricter). |
+
+Add the Supabase keys later (section 3A), redeploy, and the site switches to the database automatically. Edit `starter-content.ts` only if you also edit `seed.sql`: a test checks they match.
+
 ---
 
 ## 1. Run it locally
@@ -128,6 +141,8 @@ All colours are CSS variables at the top of `src/app/globals.css`. The single go
 ## 3. Deploy (Supabase + Resend + Vercel)
 
 Do these in order. Keep a text file open to paste the values into.
+
+> **Want to go live first and add Supabase later?** Skip step A: do B (optional) and C, leaving the three Supabase variables out. The site runs in starter mode (see above). When you're ready, do step A, add the three Supabase variables in Vercel and redeploy.
 
 ### A. Supabase project
 1. Go to https://supabase.com → **Sign in** → **New project**. Pick a name, a strong database password and the region nearest your visitors. Wait for it to finish.

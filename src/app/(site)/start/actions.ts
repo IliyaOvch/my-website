@@ -1,17 +1,23 @@
 "use server";
 
 import { checkBotId } from "botid/server";
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { Resend } from "resend";
-import { inquiryEmail } from "@/lib/email/inquiry-email";
-import { clientIp, hashIp, isRateLimited } from "@/lib/rate-limit";
+import { site } from "@/config/site";
+import { STARTER_PRICING } from "@/lib/data/starter-content";
+import { isEmailConfigured, sendInquiryEmail } from "@/lib/email/send-inquiry";
+import { clientIp, hashIp, isRateLimited, isRateLimitedInMemory } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { inquirySchema, toFieldErrors, type SubmitResult } from "@/lib/validation/inquiry";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { inquirySchema, toFieldErrors, type Inquiry, type SubmitResult } from "@/lib/validation/inquiry";
 
 /**
  * Handles a "Request a website" submission:
  * honeypot → BotID (on Vercel) → zod → rate limit → insert (service role) → email (best effort).
  * The lead is saved BEFORE the email is attempted, so an email failure never loses it.
+ *
+ * Starter mode (no Supabase yet): the email IS the record, so it is sent before replying
+ * and the visitor sees an error if it fails. With no Resend either, the form is closed.
  */
 export async function submitInquiry(input: unknown, honeypot: string): Promise<SubmitResult> {
   // 1. Honeypot: real people never see or fill this field. Pretend it worked; save nothing.
@@ -29,6 +35,8 @@ export async function submitInquiry(input: unknown, honeypot: string): Promise<S
     return { ok: false, fieldErrors: toFieldErrors(parsed.error), formError: "Some answers need a fix. Check the highlighted fields." };
   }
   const data = parsed.data;
+
+  if (!isSupabaseConfigured()) return submitWithoutDatabase(data);
 
   // 4. Rate limit: max 3 requests per IP per hour.
   const ipHash = hashIp(await clientIp());
@@ -78,40 +86,53 @@ export async function submitInquiry(input: unknown, honeypot: string): Promise<S
 
   // 7. Email notification AFTER the response is sent. Failures are logged, never shown to the visitor.
   after(async () => {
-    const apiKey = process.env.RESEND_API_KEY;
-    const to = process.env.INQUIRY_NOTIFY_EMAIL;
-    const from = process.env.INQUIRY_FROM_EMAIL || "onboarding@resend.dev";
-    if (!apiKey || !to) {
-      console.error(`[inquiry] email skipped for ${row.id}: RESEND_API_KEY or INQUIRY_NOTIFY_EMAIL is not set.`);
-      return;
-    }
-    try {
-      const mail = inquiryEmail({
-        id: row.id,
-        name: data.name,
-        email: data.email,
-        siteType: data.siteType,
-        features: features.map((f) => f.name),
-        budget: data.budget,
-        timeline: data.timeline,
-        referenceLinks: data.referenceLinks,
-        details: data.details,
-        estimatedMin,
-        estimatedMax,
-      });
-      const { error } = await new Resend(apiKey).emails.send({
-        from,
-        to: [to],
-        replyTo: data.email,
-        subject: mail.subject,
-        html: mail.html,
-        text: mail.text,
-      });
-      if (error) console.error(`[inquiry] email failed for ${row.id}:`, error.message);
-    } catch (err) {
-      console.error(`[inquiry] email threw for ${row.id}:`, err);
-    }
+    const result = await sendInquiryEmail({
+      id: row.id,
+      name: data.name,
+      email: data.email,
+      siteType: data.siteType,
+      features: features.map((f) => f.name),
+      budget: data.budget,
+      timeline: data.timeline,
+      referenceLinks: data.referenceLinks,
+      details: data.details,
+      estimatedMin,
+      estimatedMax,
+    });
+    if (!result.ok) console.error(`[inquiry] email failed for ${row.id}: ${result.error}`);
   });
 
+  return { ok: true };
+}
+
+/** Starter mode: no database, so the email is the only copy of the request. */
+async function submitWithoutDatabase(data: Inquiry): Promise<SubmitResult> {
+  const emailUs = `Please email us at ${site.email} instead.`;
+  if (!isEmailConfigured()) {
+    return { ok: false, formError: `Online requests aren't switched on yet. ${emailUs}` };
+  }
+  if (isRateLimitedInMemory(await clientIp())) {
+    return { ok: false, formError: "You've sent several requests in the last hour. Please try again later, or email us directly." };
+  }
+
+  const features = STARTER_PRICING.filter((f) => data.features.includes(f.id));
+  const id = randomUUID();
+  const result = await sendInquiryEmail({
+    id,
+    name: data.name,
+    email: data.email,
+    siteType: data.siteType,
+    features: features.map((f) => f.name),
+    budget: data.budget,
+    timeline: data.timeline,
+    referenceLinks: data.referenceLinks,
+    details: data.details,
+    estimatedMin: features.reduce((s, f) => s + f.price_min, 0),
+    estimatedMax: features.reduce((s, f) => s + f.price_max, 0),
+  });
+  if (!result.ok) {
+    console.error(`[inquiry] starter-mode email failed for ${id}: ${result.error}`);
+    return { ok: false, formError: `We couldn't send your request. ${emailUs}` };
+  }
   return { ok: true };
 }
