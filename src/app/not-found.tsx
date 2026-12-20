@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <>
       <AnnouncementBar />
-      <Header />
+      <SiteHeader />
       <main id="main" className="section-y">
         <div className="container-x max-w-3xl text-center">
           <p className="text-eyebrow text-muted">Error 404</p>

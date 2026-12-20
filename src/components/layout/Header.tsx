@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { WorkMenu } from "./WorkMenu";
+
+export type WorkCategory = { value: string; label: string; count: number };
 
 const nav = [
   { href: "/work", label: "Work" },
@@ -13,7 +16,7 @@ const nav = [
   { href: "/start", label: "Start a project" },
 ] as const;
 
-export function Header() {
+export function Header({ workCategories = [], total = 0 }: { workCategories?: WorkCategory[]; total?: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
@@ -48,7 +51,8 @@ export function Header() {
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
             {/* "Start a project" is the gold button on desktop, so it isn't repeated here. */}
-            {nav.filter((item) => item.href !== "/start").map((item) => (
+            <WorkMenu active={isActive("/work")} categories={workCategories} total={total} />
+            {nav.filter((item) => item.href !== "/start" && item.href !== "/work").map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

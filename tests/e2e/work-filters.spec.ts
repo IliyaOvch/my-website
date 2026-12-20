@@ -35,3 +35,25 @@ test("an unknown category falls back to all projects", async ({ page }) => {
   await page.goto("/work?category=nonsense");
   await expect(page.getByTestId("work-grid").getByRole("article")).toHaveCount(4);
 });
+
+test("header 'Work' menu: opens with the keyboard, lists types with counts, closes on Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/pricing");
+  const toggle = page.getByRole("button", { name: "Project types" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const menu = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
+  await expect(menu.getByRole("link", { name: /^All work/ })).toBeVisible();
+  // Only types that have projects are listed (seed has no "Store" project).
+  await expect(menu.getByRole("link", { name: /^Store/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await menu.getByRole("link", { name: /^Portfolio/ }).click();
+  await expect(page).toHaveURL(/\/work\?category=portfolio$/);
+  await expect(page.getByTestId("work-grid").getByRole("article")).toHaveCount(1);
+});
