@@ -3,6 +3,8 @@
  * and fails on console errors, page errors or hydration warnings.
  *
  *   npx tsx scripts/screenshots.ts [baseUrl] [outDir] [/path ...]
+ *
+ * Set SHOT_STORAGE to a Playwright storage-state file to screenshot signed-in pages (e.g. /admin).
  */
 import { existsSync } from "node:fs";
 import { chromium, type ConsoleMessage } from "playwright";
@@ -25,6 +27,7 @@ async function main() {
         viewport: { width, height: 900 },
         deviceScaleFactor: 1,
         reducedMotion: "reduce",
+        storageState: process.env.SHOT_STORAGE,
       });
       await context.addInitScript((t) => {
         try {
