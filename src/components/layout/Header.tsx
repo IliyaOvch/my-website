@@ -8,15 +8,13 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { WorkMenu } from "./WorkMenu";
 
-export type WorkCategory = { value: string; label: string; count: number };
-
 const nav = [
   { href: "/work", label: "Work" },
   { href: "/pricing", label: "Pricing" },
   { href: "/start", label: "Start a project" },
 ] as const;
 
-export function Header({ workCategories = [], total = 0 }: { workCategories?: WorkCategory[]; total?: number }) {
+export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
@@ -51,7 +49,7 @@ export function Header({ workCategories = [], total = 0 }: { workCategories?: Wo
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
             {/* "Start a project" is the gold button on desktop, so it isn't repeated here. */}
-            <WorkMenu active={isActive("/work")} categories={workCategories} total={total} />
+            <WorkMenu active={isActive("/work")} />
             {nav.filter((item) => item.href !== "/start" && item.href !== "/work").map((item) => (
               <li key={item.href}>
                 <Link

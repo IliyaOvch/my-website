@@ -1,6 +1,6 @@
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Header } from "@/components/layout/Header";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,7 +12,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <AnnouncementBar />
-      <SiteHeader />
+      <Header />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>

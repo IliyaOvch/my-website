@@ -3,22 +3,16 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import type { WorkCategory } from "./Header";
+import { CATEGORIES } from "@/lib/categories";
 
 /**
  * Desktop "Work" item with a dropdown of project types.
  * "Work" stays a normal link; the chevron is a disclosure button (aria-expanded).
  * Opens on mouse hover or on click/Enter, closes on Escape, on leaving, or when focus moves away.
  */
-export function WorkMenu({
-  active,
-  categories,
-  total,
-}: {
-  active: boolean;
-  categories: WorkCategory[];
-  total: number;
-}) {
+// The list is static on purpose: fetching projects in the shared header makes pages depend on
+// the projects cache, which breaks runtime prerendering right after an admin edit.
+export function WorkMenu({ active }: { active: boolean }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLLIElement>(null);
@@ -109,19 +103,17 @@ export function WorkMenu({
               onClick={() => setOpen(false)}
               className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-fg hover:bg-line-soft"
             >
-              All work{" "}
-              <span className="text-xs text-muted tabular-nums">{total}</span>
+              All work
             </Link>
           </li>
-          {categories.map((c) => (
+          {CATEGORIES.map((c) => (
             <li key={c.value}>
               <Link
                 href={`/work?category=${c.value}`}
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-muted hover:bg-line-soft hover:text-fg"
               >
-                {c.label}{" "}
-                <span className="text-xs tabular-nums">{c.count}</span>
+                {c.label}
               </Link>
             </li>
           ))}
