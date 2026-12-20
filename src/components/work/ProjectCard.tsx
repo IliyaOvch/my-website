@@ -23,7 +23,7 @@ export function ProjectCard({
             alt=""
             width={1600}
             height={1000}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw"
             className="zoom-img aspect-[16/10] w-full object-cover"
             priority={priority}
           />

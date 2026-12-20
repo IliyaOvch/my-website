@@ -16,12 +16,17 @@ export function PricingTeaser({ features }: { features: PricingFeature[] }) {
             No fixed packages. Here&apos;s what common features usually cost, so
             you can plan before we talk.
           </p>
-          <Link
-            href="/pricing"
-            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg underline underline-offset-4 hover:no-underline"
-          >
-            See all pricing <Icon name="arrowRight" size={16} />
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link href="/start" className="btn btn-gold">
+              Get your estimate <Icon name="arrowRight" size={16} />
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-fg underline underline-offset-4 hover:no-underline"
+            >
+              See all pricing <Icon name="arrowRight" size={16} />
+            </Link>
+          </div>
         </div>
         <div className="divide-y divide-line rounded-card border border-line bg-card lg:col-span-7">
           <dl className="divide-y divide-line">

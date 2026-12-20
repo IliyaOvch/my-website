@@ -30,7 +30,7 @@ async function FilteredGrid({ searchParams }: { searchParams: PageProps<"/work">
         {active ? ` in ${categoryLabel(active)}` : ""}.
       </p>
       {shown.length ? (
-        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-testid="work-grid">
+        <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2" data-testid="work-grid">
           {shown.map((p, i) => (
             <ProjectCard key={p.id} project={p} headingLevel="h2" priority={i < 3} />
           ))}
@@ -44,8 +44,8 @@ async function FilteredGrid({ searchParams }: { searchParams: PageProps<"/work">
 
 function GridSkeleton() {
   return (
-    <div className="mt-[5.25rem] grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      {Array.from({ length: 3 }, (_, i) => (
+    <div className="mt-[5.25rem] grid gap-x-8 gap-y-14 sm:grid-cols-2" aria-hidden="true">
+      {Array.from({ length: 4 }, (_, i) => (
         <div key={i} className="aspect-[16/11] animate-pulse rounded-card bg-card motion-reduce:animate-none" />
       ))}
     </div>
