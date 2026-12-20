@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LogoMark } from "@/components/layout/Logo";
 import { site } from "@/config/site";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -21,10 +22,22 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
           <LogoMark /> {site.name} admin
         </div>
         <h1 className="text-h2 mt-6">Sign in</h1>
-        <p className="mt-2 text-sm text-muted">Admins only. Accounts are created in Supabase, not here.</p>
-        <Suspense fallback={<div className="card mt-8 h-64" />}>
-          <Form searchParams={searchParams} />
-        </Suspense>
+        {isSupabaseConfigured() ? (
+          <>
+            <p className="mt-2 text-sm text-muted">Admins only. Accounts are created in Supabase, not here.</p>
+            <Suspense fallback={<div className="card mt-8 h-64" />}>
+              <Form searchParams={searchParams} />
+            </Suspense>
+          </>
+        ) : (
+          <div className="card mt-8 text-sm" data-testid="admin-not-configured">
+            <p className="font-semibold text-fg">The admin panel isn&apos;t connected yet.</p>
+            <p className="mt-2 text-muted">
+              The site is running on its built-in sample content. To edit projects, prices and requests here, create a free
+              Supabase project and add its keys as environment variables (see &ldquo;Deploy&rdquo; in the README), then redeploy.
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );

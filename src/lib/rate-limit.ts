@@ -33,3 +33,23 @@ export async function isRateLimited(ipHash: string): Promise<boolean> {
   }
   return (count ?? 0) >= MAX_PER_HOUR;
 }
+
+/**
+ * Starter mode only (no database yet): an in-memory limit per server instance.
+ * Weaker than the database check (instances don't share memory), but it still slows down
+ * repeat submissions. Keys are hashed and live only in memory.
+ */
+const recent = new Map<string, number[]>();
+export function isRateLimitedInMemory(ip: string): boolean {
+  const key = createHash("sha256").update(`${process.env.IP_HASH_SALT ?? "starter"}:${ip}`).digest("hex");
+  const now = Date.now();
+  const hits = (recent.get(key) ?? []).filter((t) => now - t < 60 * 60 * 1000);
+  if (recent.size > 5000) recent.clear();
+  if (hits.length >= MAX_PER_HOUR) {
+    recent.set(key, hits);
+    return true;
+  }
+  hits.push(now);
+  recent.set(key, hits);
+  return false;
+}
