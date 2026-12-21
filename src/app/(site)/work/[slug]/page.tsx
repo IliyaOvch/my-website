@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { CategoryPill, SamplePill } from "@/components/ui/Pills";
+import { GalleryLightbox } from "@/components/work/GalleryLightbox";
 import { categoryLabel } from "@/lib/categories";
 import { getProjectBySlug, getPublishedProjects } from "@/lib/data/projects";
 
@@ -80,17 +82,19 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
       {project.cover_image ? (
         <div className="container-x">
-          <div className="group overflow-hidden rounded-card border border-line bg-card">
-            <Image
-              src={project.cover_image}
-              alt={`Screenshot of the ${project.title} website`}
-              width={1600}
-              height={1000}
-              sizes="(min-width: 1280px) 1232px, 100vw"
-              priority
-              className="zoom-img w-full"
-            />
-          </div>
+          <ViewTransition name={`cover-${project.slug}`} share="morph" default="none">
+            <div className="group overflow-hidden rounded-card border border-line bg-card">
+              <Image
+                src={project.cover_image}
+                alt={`Screenshot of the ${project.title} website`}
+                width={1600}
+                height={1000}
+                sizes="(min-width: 1280px) 1232px, 100vw"
+                priority
+                className="zoom-img w-full"
+              />
+            </div>
+          </ViewTransition>
         </div>
       ) : null}
 
@@ -160,20 +164,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           <h2 id="gallery-title" className="text-h2">
             Gallery
           </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {project.gallery.map((src, i) => (
-              <div key={src} className="group overflow-hidden rounded-card border border-line bg-card">
-                <Image
-                  src={src}
-                  alt={`${project.title}, screen ${i + 2}`}
-                  width={1600}
-                  height={1000}
-                  sizes="(min-width: 768px) 600px, 100vw"
-                  className="zoom-img w-full"
-                />
-              </div>
-            ))}
-          </div>
+          <GalleryLightbox shots={project.gallery.map((src, i) => ({ src, alt: `${project.title}, screen ${i + 2}` }))} />
         </section>
       ) : null}
 

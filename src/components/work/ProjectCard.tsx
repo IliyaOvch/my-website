@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { CategoryPill, SamplePill } from "@/components/ui/Pills";
 import type { Project } from "@/lib/data/projects";
 
@@ -16,27 +17,32 @@ export function ProjectCard({
   const Heading = headingLevel;
   return (
     <article className="group relative flex flex-col" data-glow-host>
-      <div className="glow overflow-hidden rounded-card border border-line bg-card transition-colors duration-200 group-hover:border-line-strong">
-        {project.cover_image ? (
-          <Image
-            src={project.cover_image}
-            alt=""
-            width={1600}
-            height={1000}
-            sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw"
-            className="zoom-img aspect-[16/10] w-full object-cover"
-            priority={priority}
-          />
-        ) : (
-          <div className="aspect-[16/10] w-full bg-tile" />
-        )}
-      </div>
+      <ViewTransition name={`cover-${project.slug}`} share="morph" default="none">
+        <div className="glow overflow-hidden rounded-card border border-line bg-card transition-colors duration-200 group-hover:border-line-strong">
+          {project.cover_image ? (
+            <Image
+              src={project.cover_image}
+              alt=""
+              width={1600}
+              height={1000}
+              sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw"
+              className="zoom-img aspect-[16/10] w-full object-cover"
+              priority={priority}
+            />
+          ) : (
+            <div className="aspect-[16/10] w-full bg-tile" />
+          )}
+        </div>
+      </ViewTransition>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <CategoryPill category={project.category} />
         {project.is_sample ? <SamplePill /> : null}
       </div>
       <Heading className="text-h3 mt-3">
-        <Link href={`/work/${project.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-fg">
+        <Link
+          href={`/work/${project.slug}`}
+          className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-fg"
+        >
           {project.title}
         </Link>
       </Heading>
