@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { CategoryFilter } from "@/components/work/CategoryFilter";
 import { ProjectCard } from "@/components/work/ProjectCard";
@@ -36,7 +38,18 @@ async function FilteredGrid({ searchParams }: { searchParams: PageProps<"/work">
           ))}
         </div>
       ) : (
-        <p className="mt-12 text-center text-muted">No projects in this category yet.</p>
+        <div className="card mx-auto mt-12 max-w-xl p-8 text-center sm:p-10" data-testid="work-empty">
+          <p className="font-medium text-fg">No {active ? categoryLabel(active).toLowerCase() : ""} projects to show yet.</p>
+          <p className="mt-2 text-sm text-muted">Want yours to be the first? Tell us what you need and get an estimate in two minutes.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/start" className="btn btn-gold">
+              Start a project <Icon name="arrowRight" size={16} />
+            </Link>
+            <Link href="/work" className="btn btn-ghost" scroll={false}>
+              See all work
+            </Link>
+          </div>
+        </div>
       )}
     </>
   );

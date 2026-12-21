@@ -188,3 +188,38 @@ test("the form works with the keyboard only", async ({ page }) => {
   await expect(page.getByText("Step 2 of 4")).toBeVisible();
   await expect(page.getByRole("heading", { name: "What are we building?" })).toBeFocused();
 });
+
+test("a draft survives a reload in the same tab, and 'Start over' clears it", async ({ page }) => {
+  await page.goto("/start");
+  await fillStepYou(page, "Draft Person", `draft@${TEST_EMAIL_DOMAIN}`);
+  await next(page);
+  await fillStepProject(page);
+
+  await page.reload();
+  await expect(page.getByTestId("draft-restored")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /What are you after/i }).or(page.getByLabel("Type of site"))).toBeVisible();
+  await expect(page.getByLabel("Type of site")).toHaveValue("Business");
+  await expect(page.getByRole("checkbox", { name: /Landing page/ })).toBeChecked();
+  await expect(page.getByTestId("estimate")).toHaveText("$600 – $1,900");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+  await page.reload();
+  await expect(page.getByTestId("draft-restored")).toHaveCount(0);
+});
+
+test("the draft is cleared after a successful send", async ({ page }) => {
+  await page.goto("/start");
+  await fillStepYou(page);
+  await next(page);
+  await fillStepProject(page);
+  await next(page);
+  await fillStepDetails(page);
+  await next(page);
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByTestId("start-success")).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("start-draft-v1"))).toBeNull();
+  await page.reload();
+  await expect(page.getByTestId("draft-restored")).toHaveCount(0);
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+});

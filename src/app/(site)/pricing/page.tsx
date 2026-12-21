@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { Faq } from "@/components/pricing/Faq";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { getPublishedPricing } from "@/lib/data/pricing";
 import { formatRange } from "@/lib/format";
@@ -69,6 +70,8 @@ export default async function PricingPage() {
           </ol>
         </div>
       </section>
+
+      <Faq />
 
       <section className="force-dark section-y bg-bg-hero" aria-labelledby="pricing-cta">
         <div className="container-x text-center">

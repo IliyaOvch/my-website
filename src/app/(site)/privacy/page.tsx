@@ -62,7 +62,8 @@ export default function PrivacyPage() {
             <h2>Cookies</h2>
             <p>
               We don&apos;t use tracking or advertising cookies. Your browser remembers your light or dark theme choice and
-              whether you closed the announcement bar. That stays on your device.
+              whether you closed the announcement bar. If you start the project form and leave or refresh the page, your
+              answers are kept in that browser tab until you send them or close the tab. All of this stays on your device.
             </p>
           </section>
 

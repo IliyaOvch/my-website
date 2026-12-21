@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { WorkMenu } from "./WorkMenu";
 
 const nav = [
   { href: "/work", label: "Work" },
@@ -48,7 +49,8 @@ export function Header() {
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
             {/* "Start a project" is the gold button on desktop, so it isn't repeated here. */}
-            {nav.filter((item) => item.href !== "/start").map((item) => (
+            <WorkMenu active={isActive("/work")} />
+            {nav.filter((item) => item.href !== "/start" && item.href !== "/work").map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
