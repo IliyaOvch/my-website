@@ -52,6 +52,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
   return (
     <article>
+      <div className="read-progress" aria-hidden="true" />
       <header className="section-y pb-10!">
         <div className="container-x">
           <Link href="/work" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">

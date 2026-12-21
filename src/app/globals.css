@@ -475,3 +475,202 @@ html.light .weave::before {
     animation-duration: 190s;
   }
 }
+
+/* ------------------------------------------------------------------
+   Pricing estimator
+   ------------------------------------------------------------------ */
+.estimator-option {
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.estimator-option:hover {
+  border-color: var(--line-strong);
+}
+.estimator-option.is-on {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+}
+.estimator-check {
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.estimator-bar {
+  transition: width 0.45s var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estimator-option:active {
+    transform: scale(0.985);
+  }
+  .estimator-option.is-on .estimator-check {
+    animation: pop 0.3s var(--ease);
+  }
+  .estimator-row {
+    animation: row-in 0.3s var(--ease) both;
+  }
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.2);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.estimator-dock {
+  background: rgba(10, 10, 10, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease),
+    visibility 0.3s;
+}
+.estimator-dock.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------
+   Hero word reveal, staggered fades, magnetic buttons
+   ------------------------------------------------------------------ */
+.word-reveal {
+  display: inline-block;
+}
+.magnetic {
+  transition: transform 0.35s var(--ease);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .word-reveal {
+    animation: word-up 0.7s var(--ease) both;
+  }
+  .reveal-up {
+    animation: rise 0.7s var(--ease) both;
+  }
+}
+@keyframes word-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll-linked process timeline
+   ------------------------------------------------------------------ */
+.timeline-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(var(--p, 1));
+}
+@media (min-width: 1024px) {
+  .timeline-fill {
+    transform-origin: left;
+    transform: scaleX(var(--p, 1));
+  }
+}
+.timeline-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--bg-alt);
+  border: 2px solid var(--line-strong);
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.timeline-step,
+.timeline-icon {
+  transition:
+    border-color 0.4s var(--ease),
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease),
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+.timeline-step.is-lit {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+.timeline-step.is-lit .timeline-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(253, 192, 3, 0.15);
+}
+.timeline-step.is-lit .timeline-icon {
+  background: rgba(253, 192, 3, 0.15);
+  color: var(--accent-text);
+}
+
+/* ------------------------------------------------------------------
+   Cursor glow on cards, reading progress
+   ------------------------------------------------------------------ */
+.glow {
+  position: relative;
+  isolation: isolate;
+}
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.07), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+html.light .glow:not(.force-dark *)::before {
+  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(253, 192, 3, 0.1), transparent 60%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glow:hover::before,
+  [data-glow-host]:hover .glow::before {
+    opacity: 1;
+  }
+}
+
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    animation: read-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes read-grow {
+  to {
+    transform: scaleX(1);
+  }
+}

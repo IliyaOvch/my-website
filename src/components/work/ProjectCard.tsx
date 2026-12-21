@@ -15,8 +15,8 @@ export function ProjectCard({
 }) {
   const Heading = headingLevel;
   return (
-    <article className="group relative flex flex-col">
-      <div className="overflow-hidden rounded-card border border-line bg-card transition-colors duration-200 group-hover:border-line-strong">
+    <article className="group relative flex flex-col" data-glow-host>
+      <div className="glow overflow-hidden rounded-card border border-line bg-card transition-colors duration-200 group-hover:border-line-strong">
         {project.cover_image ? (
           <Image
             src={project.cover_image}

@@ -17,7 +17,7 @@ export function SetsUsApart() {
         </PageIntro>
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((c) => (
-            <li key={c.title} className="card p-6">
+            <li key={c.title} className="glow card p-6">
               <span className="icon-tile">
                 <Icon name={c.icon} size={18} />
               </span>
