@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { site } from "@/config/site";
+import { CopyEmail } from "./CopyEmail";
 import { Logo } from "./Logo";
 
 async function CopyrightYear() {
@@ -23,10 +24,11 @@ export function Footer() {
         <div className="lg:col-span-2">
           <h2 className="text-eyebrow text-fg">Contact</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted">
-            <li>
+            <li className="flex items-center gap-2">
               <a href={`mailto:${site.email}`} className="break-all hover:text-fg">
                 {site.email}
               </a>
+              <CopyEmail email={site.email} />
             </li>
             {socials.map(([name, url]) => (
               <li key={name}>

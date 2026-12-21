@@ -29,3 +29,13 @@ test("clicking a project card opens its case study", async ({ page }) => {
   await expect(page).toHaveURL(/\/work\/harbor-street-cafe$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Harbor Street Café/);
 });
+
+test("footer copy button puts the email address on the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const button = page.getByTestId("copy-email");
+  await button.click();
+  await expect(button).toHaveAccessibleName("Email address copied");
+  const email = await page.locator('footer a[href^="mailto:"]').first().textContent();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email?.trim());
+});

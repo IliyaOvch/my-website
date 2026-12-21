@@ -28,7 +28,7 @@ test.afterAll(async () => {
 
 async function login(page: Page, email: string) {
   await page.goto("/admin/login");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   if (email === adminEmail) await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
@@ -57,7 +57,7 @@ test("a signed-in non-admin can't get in", async ({ page }) => {
 
 test("wrong password shows an error", async ({ page }) => {
   await page.goto("/admin/login");
-  await page.getByLabel("Email").fill(adminEmail);
+  await page.getByLabel("Email", { exact: true }).fill(adminEmail);
   await page.getByLabel("Password").fill("wrong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "don't match" })).toBeVisible();
