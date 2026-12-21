@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { WordReveal } from "@/components/motion/WordReveal";
 import { Icon } from "@/components/ui/Icon";
 import { site } from "@/config/site";
 import type { Project } from "@/lib/data/projects";
@@ -48,26 +50,36 @@ export function Hero({ projects }: { projects: Project[] }) {
       </div>
 
       <div className="container-x flex min-h-[calc(100svh-6.25rem)] items-center justify-center py-24">
-        <div className="animate-enter max-w-4xl text-center">
+        <div className="max-w-4xl text-center">
           <h1 id="hero-title" className="text-hero text-fg">
-            Websites built by hand.
+            <WordReveal text="Websites built by hand." />
             <br />
-            <span className="text-accent-text">Built to perform.</span>
+            <span className="text-accent-text">
+              <WordReveal text="Built to perform." start={300} />
+            </span>
           </h1>
-          <p className="text-lead mx-auto mt-6 max-w-2xl">
+          <p className="reveal-up text-lead mx-auto mt-6 max-w-2xl" style={{ animationDelay: "450ms" }}>
             Custom websites for small businesses, creators and student projects. Every site is{" "}
             <strong className="font-semibold text-fg">hand-coded, not built from a template</strong>, and quoted for
             exactly what you need.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/work" className="btn btn-primary">
-              See our work
-            </Link>
-            <Link href="/start" className="btn btn-ghost">
-              Start a project
-            </Link>
+          <div className="reveal-up mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "550ms" }}>
+            <Magnetic>
+              <Link href="/work" className="btn btn-primary">
+                See our work
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/start" className="btn btn-ghost">
+                Start a project
+              </Link>
+            </Magnetic>
           </div>
-          <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted" aria-label="What you get">
+          <ul
+            style={{ animationDelay: "650ms" }}
+            className="reveal-up mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted"
+            aria-label="What you get"
+          >
             {["Hand-coded, no templates", "Accessible (WCAG AA)", `Reply within ${site.replyWithin}`].map((item) => (
               <li key={item} className="inline-flex items-center gap-2">
                 <Icon name="check" size={16} className="text-accent-text" />

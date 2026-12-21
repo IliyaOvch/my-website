@@ -1,6 +1,7 @@
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PointerGlow } from "@/components/motion/PointerGlow";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -17,6 +18,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer />
+      <PointerGlow />
     </>
   );
 }

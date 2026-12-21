@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { submitInquiry } from "@/app/(site)/start/actions";
+import { useTweenedNumber } from "@/components/motion/useTweenedNumber";
 import { Icon } from "@/components/ui/Icon";
 import { formatRange } from "@/lib/format";
 import {
@@ -75,6 +76,13 @@ function readDraft(featureIds: Set<string>): { values: FormState; step: number }
   }
 }
 
+/** Feature ids passed from the pricing estimator as ?features=a,b (unknown ids ignored). */
+function readPresetFeatures(featureIds: Set<string>): string[] {
+  const raw = new URLSearchParams(window.location.search).get("features");
+  if (!raw) return [];
+  return [...new Set(raw.split(","))].filter((id) => featureIds.has(id));
+}
+
 function isPristine(v: FormState) {
   return (Object.keys(EMPTY) as (keyof FormState)[]).every((k) => JSON.stringify(v[k]) === JSON.stringify(EMPTY[k]));
 }
@@ -104,13 +112,22 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
   const firstRender = useRef(true);
   const [restored, setRestored] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
+  const [preset, setPreset] = useState(false);
 
   // Restore an unsent draft from this tab (e.g. after a refresh or an accidental "back").
   useEffect(() => {
-    const draft = readDraft(new Set(features.map((f) => f.id)));
-    if (draft) {
+    const ids = new Set(features.map((f) => f.id));
+    const draft = readDraft(ids);
+    const preset = readPresetFeatures(ids);
+    if (preset.length) {
+      // Arriving from the pricing estimator: its picks win over a stale draft's.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL after hydration
+      setValues({ ...(draft?.values ?? EMPTY), features: preset });
+      setStep(0);
+      setPreset(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    } else if (draft) {
       if (draft.step !== 0) firstRender.current = true; // don't steal focus on load
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
       setValues(draft.values);
       setStep(draft.step);
       setRestored(true);
@@ -135,6 +152,7 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
     setFormError("");
     setAnnounce("Form cleared.");
     setRestored(false);
+    setPreset(false);
     setStep(0);
   }
 
@@ -268,6 +286,16 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
           <button type="button" onClick={startOver} className="font-medium text-fg underline underline-offset-4 hover:no-underline">
             Start over
           </button>
+        </div>
+      ) : null}
+      {preset && !restored ? (
+        <div className="mt-6 flex items-center gap-3 rounded-btn border border-line bg-card px-4 py-3 text-sm text-muted" data-testid="preset-banner">
+          <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-accent text-accent-ink" aria-hidden="true">
+            <Icon name="check" size={14} />
+          </span>
+          <span>
+            We added the {values.features.length === 1 ? "feature" : "features"} you picked on the pricing page. You can change them on step 2.
+          </span>
         </div>
       ) : null}
 
@@ -515,12 +543,19 @@ function Progress({ step }: { step: number }) {
 }
 
 function Estimate({ min, max, count }: { min: number; max: number; count: number }) {
+  const shownMin = useTweenedNumber(min);
+  const shownMax = useTweenedNumber(max);
+  const final = count ? formatRange(min, max) : "Pick features to see an estimate";
   return (
-    <div className="rounded-btn border border-line bg-bg px-4 py-3" aria-live="polite" aria-atomic="true">
+    <div className="rounded-btn border border-line bg-bg px-4 py-3">
       <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="text-sm text-muted">Estimated range</span>
-        <span className="text-lg font-semibold text-fg tabular-nums" data-testid="estimate">
-          {count ? formatRange(min, max) : "Pick features to see an estimate"}
+        {/* The visible number animates; screen readers get only the final value. */}
+        <span className="text-lg font-semibold text-fg tabular-nums" data-testid="estimate" aria-hidden="true">
+          {count ? formatRange(shownMin, shownMax) : final}
+        </span>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {final}
         </span>
       </p>
       <p className="mt-1 text-xs text-muted">Final price is a custom quote.</p>
