@@ -1,29 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useCopy } from "@/components/ui/useCopy";
 
 /** Small "copy" button next to an email link; confirms with a check for a moment. */
 export function CopyEmail({ email }: { email: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(t);
-  }, [copied]);
+  const { copied, copy } = useCopy(); // if the clipboard is blocked, the mailto link still works
 
   return (
     <>
       <button
         type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(email);
-            setCopied(true);
-          } catch {
-            /* clipboard blocked: the mailto link still works */
-          }
-        }}
+        onClick={() => copy(email)}
         className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition-colors duration-200 hover:border-line-strong hover:text-fg"
         aria-label={copied ? "Email address copied" : "Copy email address"}
         data-testid="copy-email"

@@ -14,6 +14,7 @@ export function CategoryFilter({ active, counts }: { active: Category | null; co
               <Link
                 href={c.value ? `/work?category=${c.value}` : "/work"}
                 scroll={false}
+                transitionTypes={["filter"]}
                 aria-current={isActive ? "page" : undefined}
                 className={`inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-200 ${
                   isActive

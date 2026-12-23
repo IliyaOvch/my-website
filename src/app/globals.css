@@ -694,6 +694,27 @@ html.light .glow:not(.force-dark *)::before {
 ::view-transition-new(root) {
   animation-duration: 200ms;
 }
+/* Clicks go through to the page while a transition runs. */
+::view-transition {
+  pointer-events: none;
+}
+/* Work filters: cards that stay glide to their new spot, the rest fade. */
+::view-transition-group(.card-move) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(.card-out) {
+  animation: enter 150ms var(--ease) reverse both;
+}
+::view-transition-new(.card-in) {
+  animation: card-in 300ms var(--ease) 80ms both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

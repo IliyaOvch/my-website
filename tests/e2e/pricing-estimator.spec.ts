@@ -46,3 +46,27 @@ test("clear selection resets the estimate", async ({ page }) => {
   await expect(page.getByTestId("estimator-total")).toHaveText("$0");
   await expect(page.getByTestId("estimator-continue")).toHaveAttribute("href", "/start");
 });
+
+test("picks survive going back from the form, and the link can be shared", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: /Landing page/ }).click();
+  await page.getByRole("button", { name: /Domain and hosting/ }).click();
+  await expect(page).toHaveURL(/\/pricing\?features=/);
+
+  await page.getByTestId("estimator-share").click();
+  await expect(page.getByTestId("estimator-share")).toHaveText("Link copied");
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+
+  await page.getByTestId("estimator-continue").click();
+  await expect(page.getByTestId("preset-banner")).toBeVisible();
+  await page.goBack();
+  // Landing page $500–$1,500 + Domain setup $50–$150
+  await expect(page.getByTestId("estimator-total")).toHaveText("$550 – $1,650");
+
+  const other = await context.newPage();
+  await other.goto(shared);
+  await expect(other.getByTestId("estimator-total")).toHaveText("$550 – $1,650");
+  await other.getByRole("button", { name: "Clear selection" }).click();
+  await expect(other).toHaveURL(/\/pricing$/);
+});

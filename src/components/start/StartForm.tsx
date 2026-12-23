@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { submitInquiry } from "@/app/(site)/start/actions";
 import { useTweenedNumber } from "@/components/motion/useTweenedNumber";
 import { Icon } from "@/components/ui/Icon";
+import { readFeatureQuery } from "@/lib/feature-query";
 import { formatRange } from "@/lib/format";
 import {
   BUDGETS,
@@ -76,13 +77,6 @@ function readDraft(featureIds: Set<string>): { values: FormState; step: number }
   }
 }
 
-/** Feature ids passed from the pricing estimator as ?features=a,b (unknown ids ignored). */
-function readPresetFeatures(featureIds: Set<string>): string[] {
-  const raw = new URLSearchParams(window.location.search).get("features");
-  if (!raw) return [];
-  return [...new Set(raw.split(","))].filter((id) => featureIds.has(id));
-}
-
 function isPristine(v: FormState) {
   return (Object.keys(EMPTY) as (keyof FormState)[]).every((k) => JSON.stringify(v[k]) === JSON.stringify(EMPTY[k]));
 }
@@ -118,7 +112,7 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
   useEffect(() => {
     const ids = new Set(features.map((f) => f.id));
     const draft = readDraft(ids);
-    const preset = readPresetFeatures(ids);
+    const preset = readFeatureQuery(window.location.search, ids);
     if (preset.length) {
       // Arriving from the pricing estimator: its picks win over a stale draft's.
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL after hydration
