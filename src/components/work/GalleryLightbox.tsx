@@ -8,11 +8,12 @@ type Shot = { src: string; alt: string };
 
 /**
  * Case study gallery: each image opens full-screen in a native <dialog>
- * (focus is trapped and Escape closes). Arrow keys and buttons move between shots.
+ * (focus is trapped and Escape closes). Arrow keys, buttons and swipes move between shots.
  */
 export function GalleryLightbox({ shots }: { shots: Shot[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState<number | null>(null);
 
   const open = (i: number, opener: HTMLButtonElement) => {
@@ -66,13 +67,27 @@ export function GalleryLightbox({ shots }: { shots: Shot[] }) {
       <dialog
         ref={dialogRef}
         aria-label="Image viewer"
-        className="lightbox force-dark m-auto max-h-none max-w-none bg-transparent p-0 text-fg backdrop:bg-black/85 backdrop:backdrop-blur-sm"
+        className="lightbox force-dark m-auto max-h-none max-w-none bg-transparent p-1.5 text-fg backdrop:bg-black/85 backdrop:backdrop-blur-sm"
         onClick={(e) => {
           if (e.target === e.currentTarget) close(); // click on the backdrop
         }}
       >
         {current ? (
-          <figure className="relative flex w-[min(92vw,1400px)] flex-col items-center gap-3">
+          <figure
+            onTouchStart={(e) => {
+              // One finger only, so pinch-to-zoom still works.
+              swipeRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchEnd={(e) => {
+              const from = swipeRef.current;
+              swipeRef.current = null;
+              if (!from || shots.length < 2 || (window.visualViewport?.scale ?? 1) > 1) return;
+              const dx = e.changedTouches[0].clientX - from.x;
+              const dy = e.changedTouches[0].clientY - from.y;
+              if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+            }}
+            className="relative flex w-[min(92vw,1400px)] flex-col items-center gap-3"
+          >
             <Image
               key={current.src}
               src={current.src}
@@ -86,7 +101,7 @@ export function GalleryLightbox({ shots }: { shots: Shot[] }) {
               <span aria-live="polite">
                 {current.alt} <span className="tabular-nums">({(index ?? 0) + 1} of {shots.length})</span>
               </span>
-              <span className="flex gap-2">
+              <span className="flex shrink-0 gap-2">
                 {shots.length > 1 ? (
                   <>
                     <button type="button" className="btn btn-ghost h-9 px-3" onClick={() => step(-1)} aria-label="Previous image">

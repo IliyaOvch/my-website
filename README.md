@@ -107,6 +107,11 @@ npm run check:rls
 
 - `test:e2e` runs the Playwright tests (form, filters, admin access, accessibility, SEO). It needs the local database running and `npm run build` first. It starts its own server on port 3100.
 - `check:rls` signs in as an anonymous visitor, a non-admin and an admin and confirms each can only do what they should.
+- `check:launch` lists what's left before going live: placeholder name, email and prices, sample projects, missing settings. It changes nothing and isn't part of CI. Run it before you share the site:
+
+```bash
+npm run check:launch
+```
 
 ---
 

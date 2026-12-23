@@ -726,7 +726,14 @@ html.light .glow:not(.force-dark *)::before {
 /* ------------------------------------------------------------------
    Gallery lightbox
    ------------------------------------------------------------------ */
+/* Sideways swipes belong to the viewer, not the browser's back gesture. Scrolling and pinch-zoom still work. */
+.lightbox {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+}
 .lightbox::backdrop {
+  touch-action: pan-y pinch-zoom;
+
   background: rgba(0, 0, 0, 0.85);
 }
 @media (prefers-reduced-motion: no-preference) {

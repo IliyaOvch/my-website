@@ -39,3 +39,26 @@ test("footer copy button puts the email address on the clipboard", async ({ page
   const email = await page.locator('footer a[href^="mailto:"]').first().textContent();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email?.trim());
 });
+
+test("on a phone, swiping moves between gallery images", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/work/harbor-street-cafe");
+  await page.getByTestId("gallery-open").first().tap();
+  const viewer = page.getByRole("dialog", { name: "Image viewer" });
+  await expect(viewer.getByText("(1 of 2)")).toBeVisible();
+
+  const cdp = await context.newCDPSession(page);
+  const swipe = async (from: [number, number], to: [number, number]) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from[0], y: from[1] }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: to[0], y: to[1] }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await swipe([300, 420], [100, 425]);
+  await expect(viewer.getByText("(2 of 2)")).toBeVisible();
+  await swipe([100, 420], [300, 425]);
+  await expect(viewer.getByText("(1 of 2)")).toBeVisible();
+  await swipe([200, 380], [205, 460]); // mostly vertical: ignored
+  await expect(viewer.getByText("(1 of 2)")).toBeVisible();
+  await context.close();
+});
