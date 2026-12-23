@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useTweenedNumber } from "@/components/motion/useTweenedNumber";
+import { useCopy } from "@/components/ui/useCopy";
+import { readFeatureQuery, withFeatureQuery } from "@/lib/feature-query";
 import { formatPrice, formatRange } from "@/lib/format";
 
 export type EstimatorFeature = {
@@ -17,9 +19,25 @@ export type EstimatorFeature = {
 /**
  * Pricing grid that doubles as a cost estimator: tap features to add them,
  * watch the range update, then carry the selection into the project form.
+ * Picks live in the URL (?features=), so Back restores them and the link can be shared.
  */
 export function Estimator({ features }: { features: EstimatorFeature[] }) {
   const [picked, setPicked] = useState<string[]>([]);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const { copied, copy } = useCopy();
+
+  // Restore picks from a shared link, or after coming back from the form.
+  useEffect(() => {
+    const fromUrl = readFeatureQuery(window.location.search, new Set(features.map((f) => f.id)));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL after hydration
+    if (fromUrl.length) setPicked(fromUrl);
+  }, [features]);
+
+  const choose = (ids: string[]) => {
+    setPicked(ids);
+    setCopyFailed(false);
+    window.history.replaceState(null, "", withFeatureQuery(window.location.pathname, ids));
+  };
   const selected = features.filter((f) => picked.includes(f.id));
   const min = selected.reduce((s, f) => s + f.price_min, 0);
   const max = selected.reduce((s, f) => s + f.price_max, 0);
@@ -42,10 +60,11 @@ export function Estimator({ features }: { features: EstimatorFeature[] }) {
       : `${formatPrice(shownMin)} – ${formatPrice(shownMax)}`
     : "$0";
 
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const href = selected.length
-    ? `/start?features=${selected.map((f) => encodeURIComponent(f.id)).join(",")}`
-    : "/start";
+  const toggle = (id: string) => choose(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const href = withFeatureQuery(
+    "/start",
+    selected.map((f) => f.id),
+  );
 
   return (
     <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -133,14 +152,24 @@ export function Estimator({ features }: { features: EstimatorFeature[] }) {
           {selected.length ? "Continue with these" : "Start a project"} <Icon name="arrowRight" size={16} />
         </Link>
         {selected.length ? (
-          <button
-            type="button"
-            onClick={() => setPicked([])}
-            className="mt-3 w-full text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
-          >
-            Clear selection
-          </button>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted">
+            <button
+              type="button"
+              onClick={async () => setCopyFailed(!(await copy(window.location.href)))}
+              className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-fg hover:underline"
+              data-testid="estimator-share"
+            >
+              <Icon name={copied ? "check" : "copy"} size={14} className={copied ? "text-success" : undefined} />
+              {copied ? "Link copied" : "Copy link"}
+            </button>
+            <button type="button" onClick={() => choose([])} className="underline-offset-4 hover:text-fg hover:underline">
+              Clear selection
+            </button>
+          </div>
         ) : null}
+        <p className={copyFailed ? "mt-2 text-xs text-muted" : "sr-only"} role="status">
+          {copyFailed ? "Couldn't copy. You can copy the address from your browser instead." : copied ? "Link copied" : ""}
+        </p>
         <p className="mt-4 text-xs text-muted">Ranges are estimates. You get an exact quote after we talk.</p>
       </aside>
 
