@@ -75,6 +75,7 @@ const paths = {
   grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  bag: <path d="M5 8h14l1 12H4L5 8ZM9 10V7a3 3 0 0 1 6 0v3" />,
   copy: (
     <>
       <rect x="8" y="8" width="12" height="12" rx="2" />

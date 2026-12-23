@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { SITE_TYPES } from "./site-types";
 
 /** Shared by the /start form (client) and its Server Action (server). */
 
-export const SITE_TYPES = ["Business", "Portfolio", "Online store", "Web app", "Landing page", "Not sure"] as const;
+export { SITE_TYPES };
 export const BUDGETS = ["Under $1k", "$1k – $3k", "$3k – $6k", "$6k – $10k", "$10k+", "Not sure yet"] as const;
 export const TIMELINES = ["ASAP", "1 month", "2–3 months", "Flexible"] as const;
 

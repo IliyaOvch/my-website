@@ -6,6 +6,7 @@ import { ProvenBand } from "@/components/home/ProvenBand";
 import { RecentWork } from "@/components/home/RecentWork";
 import { SetsUsApart } from "@/components/home/SetsUsApart";
 import { Showcase } from "@/components/home/Showcase";
+import { SitePicker } from "@/components/home/SitePicker";
 import { Testimonials } from "@/components/home/Testimonials";
 import { FloatingPill } from "@/components/motion/FloatingPill";
 import { ScrollFade } from "@/components/motion/ScrollFade";
@@ -37,6 +38,7 @@ export default async function HomePage() {
       {featured ? <Showcase project={featured} /> : null}
       <HowWeBuild project={projects[1] ?? featured} thumbs={thumbs} />
       <SetsUsApart />
+      <SitePicker categoriesWithWork={[...new Set(projects.map((p) => p.category))]} />
       <Testimonials items={testimonials} />
       <RecentWork projects={recent} />
       <PricingTeaser features={pricing} />

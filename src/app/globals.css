@@ -753,3 +753,15 @@ html.light .glow:not(.force-dark *)::before {
     transform: scale(0.97);
   }
 }
+
+/* ------------------------------------------------------------------
+   Home: site type picker
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .picker-panel.is-active {
+    animation: enter 0.3s var(--ease);
+  }
+  .picker-panel.is-active .picker-point {
+    animation: rise 0.35s var(--ease) both;
+  }
+}

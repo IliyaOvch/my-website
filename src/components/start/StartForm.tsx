@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { submitInquiry } from "@/app/(site)/start/actions";
 import { useTweenedNumber } from "@/components/motion/useTweenedNumber";
 import { Icon } from "@/components/ui/Icon";
-import { readFeatureQuery } from "@/lib/feature-query";
+import { readFeatureQuery, readTypeQuery } from "@/lib/feature-query";
 import { formatRange } from "@/lib/format";
 import {
   BUDGETS,
@@ -106,19 +106,25 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
   const firstRender = useRef(true);
   const [restored, setRestored] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
-  const [preset, setPreset] = useState(false);
+  const [preset, setPreset] = useState<"features" | "type" | null>(null);
 
   // Restore an unsent draft from this tab (e.g. after a refresh or an accidental "back").
   useEffect(() => {
     const ids = new Set(features.map((f) => f.id));
     const draft = readDraft(ids);
-    const preset = readFeatureQuery(window.location.search, ids);
-    if (preset.length) {
-      // Arriving from the pricing estimator: its picks win over a stale draft's.
+    const pickedFeatures = readFeatureQuery(window.location.search, ids);
+    const pickedType = readTypeQuery(window.location.search);
+    if (pickedFeatures.length || pickedType) {
+      // Arriving from the pricing estimator or the home page picker: those picks win over a stale draft's.
+      const base = draft?.values ?? EMPTY;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL after hydration
-      setValues({ ...(draft?.values ?? EMPTY), features: preset });
+      setValues({
+        ...base,
+        features: pickedFeatures.length ? pickedFeatures : base.features,
+        siteType: pickedType ?? base.siteType,
+      });
       setStep(0);
-      setPreset(true);
+      setPreset(pickedFeatures.length ? "features" : "type");
       window.history.replaceState(null, "", window.location.pathname);
     } else if (draft) {
       if (draft.step !== 0) firstRender.current = true; // don't steal focus on load
@@ -146,7 +152,7 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
     setFormError("");
     setAnnounce("Form cleared.");
     setRestored(false);
-    setPreset(false);
+    setPreset(null);
     setStep(0);
   }
 
@@ -288,7 +294,9 @@ export function StartForm({ features, replyWithin }: { features: FeatureOption[]
             <Icon name="check" size={14} />
           </span>
           <span>
-            We added the {values.features.length === 1 ? "feature" : "features"} you picked on the pricing page. You can change them on step 2.
+            {preset === "features"
+              ? `We added the ${values.features.length === 1 ? "feature" : "features"} you picked on the pricing page. You can change them on step 2.`
+              : "We filled in the type of site you picked. You can change it on step 2."}
           </span>
         </div>
       ) : null}

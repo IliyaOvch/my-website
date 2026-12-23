@@ -35,6 +35,8 @@ Add the Supabase keys later (section 3A), redeploy, and the site switches to the
 
 ---
 
+> **What to do next:** see [NEXT-STEPS.md](NEXT-STEPS.md), a checklist of the details and accounts only you can provide.
+
 ## 1. Run it locally
 
 You need **Node.js 20+** and **Docker Desktop** (running).
