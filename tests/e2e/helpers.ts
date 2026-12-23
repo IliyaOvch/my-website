@@ -27,7 +27,7 @@ export function uniqueIp() {
 
 export async function fillStepYou(page: Page, name = "Test Person", email = `tester-${Date.now()}@${TEST_EMAIL_DOMAIN}`) {
   await page.getByLabel("Your name").fill(name);
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   return email;
 }
 

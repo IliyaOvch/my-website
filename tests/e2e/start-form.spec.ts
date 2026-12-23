@@ -64,7 +64,7 @@ test("step 1 blocks on empty and invalid input with visible errors", async ({ pa
   await expect(page.getByTestId("form-announcer")).toHaveText(/Please fix 2 fields/);
 
   await page.getByLabel("Your name").fill("Sam");
-  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByLabel("Email", { exact: true }).fill("not-an-email");
   await next(page);
   await expect(page.getByText("Enter a valid email, like name@example.com")).toBeVisible();
   await expect(page.getByText("Step 1 of 4")).toBeVisible();
@@ -111,7 +111,7 @@ test("Back keeps everything you typed", async ({ page }) => {
 
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Your name")).toHaveValue("Keep Me");
-  await expect(page.getByLabel("Email")).toHaveValue(`keep@${TEST_EMAIL_DOMAIN}`);
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue(`keep@${TEST_EMAIL_DOMAIN}`);
 
   await next(page);
   await next(page);

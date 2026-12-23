@@ -674,3 +674,54 @@ html.light .glow:not(.force-dark *)::before {
     transform: scaleX(1);
   }
 }
+
+/* ------------------------------------------------------------------
+   Page transitions (project card cover morphs into the case study cover)
+   ------------------------------------------------------------------ */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Gallery lightbox
+   ------------------------------------------------------------------ */
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] {
+    animation: lightbox-in 0.3s var(--ease);
+  }
+  .lightbox[open]::backdrop {
+    animation: enter 0.3s var(--ease);
+  }
+  .lightbox-img {
+    animation: enter 0.25s var(--ease);
+  }
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
