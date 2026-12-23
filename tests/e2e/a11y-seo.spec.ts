@@ -77,3 +77,12 @@ test("reduced motion stops the marquee", async ({ page }) => {
   const name = await page.locator(".marquee-track").first().evaluate((el) => getComputedStyle(el).animationName);
   expect(name).toBe("none");
 });
+
+test("home-screen icon and manifest are served", async ({ page, request }) => {
+  await page.goto("/");
+  const icon = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  const iconRes = await request.get(icon!);
+  expect(iconRes.headers()["content-type"]).toContain("image/png");
+  const manifest = await (await request.get((await page.locator('link[rel="manifest"]').getAttribute("href"))!)).json();
+  for (const { src } of manifest.icons) expect((await request.get(src)).ok(), src).toBe(true);
+});

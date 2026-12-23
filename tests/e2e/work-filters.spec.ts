@@ -62,3 +62,18 @@ test("an empty category shows a friendly empty state with next steps", async ({ 
   await expect(page.getByTestId("work-empty")).toContainText("No store projects to show yet.");
   await expect(page.getByTestId("work-empty").getByRole("link", { name: /Start a project/ })).toHaveAttribute("href", "/start");
 });
+
+test("clicks still work while cards are animating", async ({ page }) => {
+  await page.goto("/work");
+  // Slow the transition right down so the click certainly lands during it.
+  await page.addStyleTag({ content: "::view-transition-group(*) { animation-duration: 4s !important; }" });
+  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
+  const running = () =>
+    page.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).pseudoElement?.startsWith("::view-transition")));
+  await expect.poll(running).toBe(true);
+
+  const box = (await page.getByRole("button", { name: /theme|light|dark/i }).first().boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator("html")).toHaveClass(/\blight\b/, { timeout: 1500 });
+  expect(await running()).toBe(true);
+});

@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test --trace off",
     "check:rls": "tsx scripts/check-rls.ts",
+    "check:launch": "tsx scripts/check-launch.ts",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
